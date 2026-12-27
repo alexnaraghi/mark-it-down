@@ -209,6 +209,9 @@ function createTurndownService(options: ConverterOptions): TurndownService {
   return turndown;
 }
 
+/** Elements that never have a closing tag, so they cannot add nesting. */
+const VOID_TAG = /^<(?:area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)\b/i;
+
 /**
  * Quick heuristic to detect excessively nested HTML.
  * Scans for opening/closing tags and bails as soon as depth exceeds `limit`.
@@ -221,7 +224,7 @@ function exceedsMaxDepth(html: string, limit: number): boolean {
   while ((m = re.exec(html))) {
     if (m[0][1] === "/") {
       depth--;
-    } else if (!m[0].endsWith("/>")) {
+    } else if (!m[0].endsWith("/>") && !VOID_TAG.test(m[0])) {
       if (++depth > limit) return true;
     }
   }

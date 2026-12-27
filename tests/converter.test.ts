@@ -126,6 +126,11 @@ describe("htmlToMarkdown", () => {
     expect(() => htmlToMarkdown(html)).toThrow("too deeply nested");
   });
 
+  it("does not count void elements as nesting", () => {
+    const html = "<p>" + 'line<br><img src="a.png">'.repeat(600) + "</p>";
+    expect(() => htmlToMarkdown(html)).not.toThrow();
+  });
+
   it("filters dangerous protocols without baseUrl", () => {
     const html = '<a href="javascript:void(0)">link</a>';
     const md = htmlToMarkdown(html); // no baseUrl
